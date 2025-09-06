@@ -1,0 +1,36 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: Auth Server
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: http://localhost:8080
+  sql:
+    init:
+      mode: always
+      schema-locations:
+        - 'classpath:db/init/oauth2-registered-client-schema.sql'
+        - 'classpath:db/init/oauth2-authorization-consent-schema.sql'
+        - 'classpath:db/init/oauth2-authorization-schema.sql'
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
+    org.springframework.security.web: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
