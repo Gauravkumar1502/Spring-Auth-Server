@@ -17,6 +17,20 @@ spring:
         - 'classpath:db/init/oauth2-registered-client-schema.sql'
         - 'classpath:db/init/oauth2-authorization-consent-schema.sql'
         - 'classpath:db/init/oauth2-authorization-schema.sql'
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auth_server
+    username: gaurav
+    password: G@urav
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+
+
 
 logging:
   level:

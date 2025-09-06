@@ -55,7 +55,6 @@ import java.time.Duration;
 import java.util.UUID;
 
 @Configuration
-@EnableWebSecurity
 public class AuthorizationServerConfig {
 
     @Bean
@@ -82,29 +81,7 @@ public class AuthorizationServerConfig {
         return http.build();
     }
 
-    @Bean
-    @Order(2)
-    public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/actuator/**").permitAll()
-                        .requestMatchers("/", "/login", "/error", "/public", "/css/**", "/js/**", "/images/**").permitAll()
-                        .anyRequest().authenticated())
-                .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/actuator/**", "/oauth2/**", "/.well-known/**"))
-                .formLogin(Customizer.withDefaults());
-        return http.build();
-    }
 
-    @Bean
-    public UserDetailsService userDetailsService() {
-        UserDetails userDetails = User.builder()
-                .username("user")
-                .passwordEncoder(passwordEncoder()::encode)
-                .password("password")
-                .roles("USER")
-                .build();
-        return new InMemoryUserDetailsManager(userDetails);
-    }
 
     @Bean
     public JWKSource<SecurityContext> jwkSource() throws Exception {
@@ -145,37 +122,7 @@ public class AuthorizationServerConfig {
                 .build();
     }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowedOrigins(List.of("http://localhost:4200", "http://127.0.0.1:4200"));
-        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        cors.setAllowCredentials(true);
-        cors.setMaxAge(3600L);
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", cors);
-        return source;
-    }
 
-    @Bean
-    JdbcRegisteredClientRepository registeredClientRepository(DataSource dataSource) {
-        return new JdbcRegisteredClientRepository(new JdbcTemplate(dataSource));
-    }
-
-    @Bean
-    JdbcOAuth2AuthorizationConsentService consentService(DataSource dataSource, RegisteredClientRepository clientRepository) {
-        return new JdbcOAuth2AuthorizationConsentService(new JdbcTemplate(dataSource), clientRepository);
-    }
-
-    @Bean
-    JdbcOAuth2AuthorizationService authorizationService(DataSource dataSource, RegisteredClientRepository clientRepository) {
-        return new JdbcOAuth2AuthorizationService(new JdbcTemplate(dataSource), clientRepository);
-    }
 
 }
